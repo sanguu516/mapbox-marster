@@ -5,9 +5,13 @@
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "pod": "cd ios && pod install",
+    "dev:ios": "eas build --profile development --platform ios",
+    "prod:ios": "eas build --profile production --platform ios",
+    "dev:android": "eas build --profile development --platform android",
+    "prod:android": "eas build --profile production --platform android",
     "lint": "expo lint"
   },
   "dependencies": {
@@ -15,8 +19,11 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
+    "@rnmapbox/maps": "^10.2.9",
+    "@turf/turf": "^7.3.1",
     "expo": "~54.0.27",
     "expo-constants": "~18.0.11",
+    "expo-dev-client": "~6.0.20",
     "expo-font": "~14.0.10",
     "expo-haptics": "~15.0.8",
     "expo-image": "~3.0.11",
