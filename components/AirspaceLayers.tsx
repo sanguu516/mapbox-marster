@@ -6,19 +6,20 @@ import {
   CONTROL_AREA_NM,
 } from "@/constants/geojson/control";
 import MapboxGL from "@rnmapbox/maps";
-import { getLayerConfig } from "../utils";
+import { getLayerConfig } from "../utils/mapUtils";
 
-export const AirspaceLayers = () => {
+interface AirspaceLayersProps {
+  visibility: Record<string, boolean>;
+}
+
+export const AirspaceLayers = ({ visibility }: AirspaceLayersProps) => {
   // 참조 로직에 맞게 레이어 목록 구성
   const layerList = [
-    ...BASIS_AREA_NM.filter(
-      (item) => item !== "culturalHeritage" && item !== "nationalPark"
-    ) // iOS 테스트를 위해 무거운 레이어 임시 비활성화
-      .map((item, idx) => ({
-        layer: item,
-        value: String(idx + 1).padStart(4, "0"),
-        type: "BASIS",
-      })),
+    ...BASIS_AREA_NM.map((item, idx) => ({
+      layer: item,
+      value: String(idx + 1).padStart(4, "0"),
+      type: "BASIS",
+    })),
     ...CONTROL_AREA_NM.map((item) => ({
       layer: item,
       value: "0003",
@@ -37,6 +38,11 @@ export const AirspaceLayers = () => {
 
         if (!data) {
           console.log(`[Airspace] Data missing for ${layer}`);
+          return null;
+        }
+
+        // 가시성 체크
+        if (!visibility[value]) {
           return null;
         }
 

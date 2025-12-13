@@ -2,8 +2,11 @@
 
 import * as Haptics from "expo-haptics";
 import { useRef, useState } from "react";
-import type { DrawMode, HapticStyle, ShapeCollection } from "../types";
-import { createGeoJSONCircle, getDistanceFromLatLonInKm } from "../utils";
+import type { DrawMode, HapticStyle, ShapeCollection } from "../types/mapTypes";
+import {
+  createGeoJSONCircle,
+  getDistanceFromLatLonInKm,
+} from "../utils/mapUtils";
 
 export const useDrawing = () => {
   const [drawMode, setDrawMode] = useState<DrawMode>("NONE");

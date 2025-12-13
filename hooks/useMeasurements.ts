@@ -1,8 +1,8 @@
 // 측정값 계산을 위한 커스텀 훅
 
 import { useMemo } from "react";
-import type { Measurement, ShapeCollection } from "../types";
-import { getDistanceFromLatLonInKm, getMidpoint } from "../utils";
+import type { Measurement, ShapeCollection } from "../types/mapTypes";
+import { getDistanceFromLatLonInKm, getMidpoint } from "../utils/mapUtils";
 
 export const useMeasurements = (shapes: ShapeCollection): Measurement[] => {
   return useMemo(() => {

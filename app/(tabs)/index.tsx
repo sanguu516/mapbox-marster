@@ -1,21 +1,24 @@
 // 지도 화면 - 가독성 향상을 위한 리팩토링
 
+import { Ionicons } from "@expo/vector-icons";
 import MapboxGL, { Camera, MapView } from "@rnmapbox/maps";
 import { useRef, useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, TouchableOpacity, View } from "react-native";
 
 // 로컬 imports
-import { AirspaceLayers } from "./map/components/AirspaceLayers";
-import { ControlBar } from "./map/components/ControlBar";
-import { EditHandles } from "./map/components/EditHandles";
-import { MeasurementLabels } from "./map/components/MeasurementLabels";
-import { ModeButtons } from "./map/components/ModeButtons";
-import { MAP_CONFIG, MAP_STYLES, MAPBOX_NATIVE_KEY } from "./map/constants";
-import { useDrawing } from "./map/hooks/useDrawing";
-import { useMapInteraction } from "./map/hooks/useMapInteraction";
-import { useMeasurements } from "./map/hooks/useMeasurements";
-import { styles } from "./map/styles";
-import type { MapType } from "./map/types";
+import { AirspaceFilterPanel } from "../../components/AirspaceFilterPanel";
+import { AirspaceLayers } from "../../components/AirspaceLayers";
+import { ControlBar } from "../../components/ControlBar";
+import { EditHandles } from "../../components/EditHandles";
+import { MeasurementLabels } from "../../components/MeasurementLabels";
+import { ModeButtons } from "../../components/ModeButtons";
+import { MAP_CONFIG, MAPBOX_NATIVE_KEY } from "../../constants/mapConstants";
+import { useAirspaceFilter } from "../../hooks/useAirspaceFilter";
+import { useDrawing } from "../../hooks/useDrawing";
+import { useMapInteraction } from "../../hooks/useMapInteraction";
+import { useMeasurements } from "../../hooks/useMeasurements";
+import { styles } from "../../styles/mapStyles";
+import type { MapType } from "../../types/mapTypes";
 
 // Mapbox 초기화
 MapboxGL.setAccessToken(MAPBOX_NATIVE_KEY || "");
@@ -25,6 +28,11 @@ export default function MapScreen() {
   const [mapReady, setMapReady] = useState(false);
   const [mapDimensions, setMapDimensions] = useState({ width: 0, height: 0 });
   const [mapType, setMapType] = useState<MapType>("NORMAL");
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // 공역 필터 상태
+  const { visibility, toggleLayer } = useAirspaceFilter();
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // 도형 그리기 상태 및 핸들러
   const {
@@ -54,6 +62,18 @@ export default function MapScreen() {
 
   // 측정값
   const measurements = useMeasurements(shapes);
+
+  // 지도 스타일 URL (Korean + Dark/Light mode)
+  const getMapStyleURL = () => {
+    const baseStyles = {
+      NORMAL: isDarkMode
+        ? "mapbox://styles/mapbox/dark-v11?language=ko"
+        : "mapbox://styles/mapbox/streets-v12?language=ko",
+      SATELLITE: "mapbox://styles/mapbox/satellite-streets-v12?language=ko",
+      TERRAIN: "mapbox://styles/mapbox/outdoors-v12?language=ko",
+    };
+    return baseStyles[mapType];
+  };
 
   // 지도 타입 토글
   const toggleMapType = () => {
@@ -86,7 +106,7 @@ export default function MapScreen() {
           <MapView
             ref={mapRef}
             style={styles.map}
-            styleURL={MAP_STYLES[mapType]}
+            styleURL={getMapStyleURL()}
             onPress={handleMapPress}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -143,7 +163,7 @@ export default function MapScreen() {
             )}
 
             {/* 공역 레이어 렌더링 */}
-            <AirspaceLayers />
+            <AirspaceLayers visibility={visibility} />
 
             {/* 그린 도형들 */}
             <MapboxGL.ShapeSource id="shapes" shape={shapes}>
@@ -228,25 +248,47 @@ export default function MapScreen() {
         )}
       </View>
 
-      {/* 플로팅 하단 컨트롤 바 */}
       <View style={styles.bottomContainer}>
-        <View style={styles.controlBar}>
-          <ModeButtons
-            drawMode={drawMode}
-            mapType={mapType}
-            onDrawModeChange={setDrawMode}
-            onMapTypeToggle={toggleMapType}
-            onHaptic={triggerHaptic}
-          />
+        <ModeButtons
+          drawMode={drawMode}
+          mapType={mapType}
+          onDrawModeChange={setDrawMode}
+          onMapTypeToggle={toggleMapType}
+          onFilterPress={() => {
+            triggerHaptic("light");
+            setIsFilterOpen(true);
+          }}
+          onHaptic={() => triggerHaptic("light")}
+        />
 
-          <ControlBar
-            currentPointsCount={currentPoints.length}
-            onUndo={undoLastPoint}
-            onComplete={completeDrawing}
-            onReset={reset}
-          />
-        </View>
+        <ControlBar
+          currentPointsCount={currentPoints.length}
+          onUndo={undoLastPoint}
+          onComplete={completeDrawing}
+          onReset={reset}
+        />
       </View>
+
+      {/* Dark/Light Mode Toggle */}
+      <TouchableOpacity
+        style={styles.modeToggleBtn}
+        onPress={() => setIsDarkMode(!isDarkMode)}
+      >
+        <Ionicons
+          name={isDarkMode ? "sunny" : "moon"}
+          size={24}
+          color={isDarkMode ? "#FFD700" : "#4A5568"}
+        />
+      </TouchableOpacity>
+
+      {/* 필터 패널 오버레이 */}
+      {isFilterOpen && (
+        <AirspaceFilterPanel
+          visibility={visibility}
+          onToggle={toggleLayer}
+          onClose={() => setIsFilterOpen(false)}
+        />
+      )}
     </View>
   );
 }

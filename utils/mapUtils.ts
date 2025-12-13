@@ -1,6 +1,6 @@
 // 지도 그리기 및 계산을 위한 유틸리티 함수
 
-import type { LayerConfig, ShapeFeature } from "./types";
+import type { LayerConfig, ShapeFeature } from "../types/mapTypes";
 
 // 공역 타입에 따른 레이어 설정을 가져오는 헬퍼 함수
 export const getLayerConfig = (value: string): LayerConfig => {

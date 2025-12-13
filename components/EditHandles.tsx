@@ -2,7 +2,7 @@
 
 import MapboxGL from "@rnmapbox/maps";
 import { View } from "react-native";
-import type { ShapeCollection } from "../types";
+import type { ShapeCollection } from "../types/mapTypes";
 
 interface EditHandlesProps {
   editFeatureIndex: number | null;

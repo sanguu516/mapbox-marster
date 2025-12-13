@@ -26,6 +26,15 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="drone"
+        options={{
+          title: "Drone",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="paperplane.fill" color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

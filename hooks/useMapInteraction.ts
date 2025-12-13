@@ -1,7 +1,7 @@
 // 지도 상호작용을 위한 커스텀 훅 (터치 핸들러)
 
 import MapboxGL from "@rnmapbox/maps";
-import type { DrawMode } from "../types";
+import type { DrawMode } from "../types/mapTypes";
 
 export const useMapInteraction = (
   mapRef: React.RefObject<MapboxGL.MapView | null>,

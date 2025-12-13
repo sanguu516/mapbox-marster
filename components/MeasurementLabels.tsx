@@ -2,7 +2,7 @@
 
 import MapboxGL from "@rnmapbox/maps";
 import { Text, View } from "react-native";
-import type { Measurement } from "../types";
+import type { Measurement } from "../types/mapTypes";
 
 interface MeasurementLabelsProps {
   measurements: Measurement[];
